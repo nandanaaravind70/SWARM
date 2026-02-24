@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swarm Robotics Monitoring System | VIBE Energy Harvesters</title>
+    
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <h1 class="title">Swarm Robotics Monitoring System</h1>
+                <p class="subtitle">Place robots, monitor individual units, and watch autonomous obstacle avoidance</p>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-primary" id="addRobotBtn">
+                    <i class="fas fa-plus"></i> Add Robot
+                </button>
+                <button class="btn btn-outline" id="resetSimBtn">
+                    <i class="fas fa-undo"></i> Reset
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-value" id="activeRobots">3</span>
+                    <span class="stat-label">Active Robots</span>
+                </div>
+                <div class="stat-trend positive">
+                    <i class="fas fa-arrow-up"></i> +2
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-cube"></i>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-value" id="obstacleCount">2</span>
+                    <span class="stat-label">Obstacles</span>
+                </div>
+                <div class="stat-trend">
+                    <i class="fas fa-minus"></i> Fixed
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-value" id="collisionsAvoided">0</span>
+                    <span class="stat-label">Collisions Avoided</span>
+                </div>
+                <div class="stat-trend positive">
+                    <i class="fas fa-check"></i> Safe
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-value" id="simTime">0</span>
+                    <span class="stat-label">Simulation Time</span>
+                </div>
+                <div class="stat-trend">
+                    <i class="fas fa-play"></i> Live
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Panel - Robot List -->
+            <div class="left-panel">
+                <div class="panel-header">
+                    <h3><i class="fas fa-robot"></i> Active Robots</h3>
+                    <span class="badge" id="robotCount">3</span>
+                </div>
+                <div class="robot-list" id="robotList">
+                    <!-- Robots will be populated by JS -->
+                </div>
+
+                <div class="panel-header" style="margin-top: 20px;">
+                    <h3><i class="fas fa-cube"></i> Obstacles</h3>
+                    <span class="badge" id="obstacleCountList">2</span>
+                </div>
+                <div class="obstacle-list" id="obstacleList">
+                    <div class="obstacle-item">
+                        <div class="obstacle-color" style="background: #FF6B35;"></div>
+                        <div class="obstacle-info">
+                            <span class="obstacle-name">Obstacle 1</span>
+                            <span class="obstacle-pos">(250, 180)</span>
+                        </div>
+                    </div>
+                    <div class="obstacle-item">
+                        <div class="obstacle-color" style="background: #FF6B35;"></div>
+                        <div class="obstacle-info">
+                            <span class="obstacle-name">Obstacle 2</span>
+                            <span class="obstacle-pos">(550, 320)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-panel">
+                    <h4>Simulation Controls</h4>
+                    <div class="control-group">
+                        <label>Speed</label>
+                        <input type="range" min="1" max="10" value="5" id="speedControl">
+                    </div>
+                    <div class="control-group">
+                        <label>Behavior Mode</label>
+                        <select id="behaviorMode">
+                            <option value="avoid">Obstacle Avoidance</option>
+                            <option value="flock">Flocking</option>
+                            <option value="search">Search Pattern</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center - Simulation Canvas -->
+            <div class="canvas-container">
+                <div class="canvas-header">
+                    <h3>Swarm Simulation Environment</h3>
+                    <div class="canvas-controls">
+                        <button id="zoomIn"><i class="fas fa-search-plus"></i></button>
+                        <button id="zoomOut"><i class="fas fa-search-minus"></i></button>
+                        <button id="fitView"><i class="fas fa-expand"></i></button>
+                    </div>
+                </div>
+                <canvas id="simCanvas" width="800" height="500"></canvas>
+                <div class="canvas-footer">
+                    <div class="legend">
+                        <span><i class="fas fa-circle" style="color: #00BCD4;"></i> Robots</span>
+                        <span><i class="fas fa-square" style="color: #FF6B35;"></i> Obstacles</span>
+                        <span><i class="fas fa-crosshairs" style="color: #4CAF50;"></i> Target</span>
+                    </div>
+                    <div class="coordinates" id="mouseCoords">X: 0, Y: 0</div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Robot Details -->
+            <div class="right-panel">
+                <div class="panel-header">
+                    <h3><i class="fas fa-chart-line"></i> Live Metrics</h3>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric">
+                        <span class="metric-label">Avg Speed</span>
+                        <span class="metric-value" id="avgSpeed">2.4 px/s</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Formation</span>
+                        <span class="metric-value" id="formation">Scattered</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Coverage</span>
+                        <span class="metric-value" id="coverage">45%</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Battery</span>
+                        <span class="metric-value" id="avgBattery">87%</span>
+                    </div>
+                </div>
+
+                <div class="panel-header" style="margin-top: 20px;">
+                    <h3><i class="fas fa-info-circle"></i> Selected Robot</h3>
+                </div>
+
+                <div class="selected-robot" id="selectedRobot">
+                    <div class="no-selection">Click on a robot to view details</div>
+                </div>
+
+                <div class="activity-log">
+                    <div class="log-header">
+                        <h4><i class="fas fa-history"></i> Activity Log</h4>
+                        <button id="clearLog" class="btn-icon"><i class="fas fa-trash"></i></button>
+                    </div>
+                    <div class="log-entries" id="logEntries">
+                        <div class="log-entry info">
+                            <span class="log-time">00:00</span>
+                            <span class="log-text">System initialized</span>
+                        </div>
+                        <div class="log-entry success">
+                            <span class="log-time">00:02</span>
+                            <span class="log-text">Robot R-1 deployed</span>
+                        </div>
+                        <div class="log-entry success">
+                            <span class="log-time">00:03</span>
+                            <span class="log-text">Robot R-2 deployed</span>
+                        </div>
+                        <div class="log-entry success">
+                            <span class="log-time">00:05</span>
+                            <span class="log-text">Robot R-3 deployed</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="js/main.js"></script>
+</body>
+</html>
